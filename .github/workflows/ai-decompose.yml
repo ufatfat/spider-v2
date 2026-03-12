@@ -11,21 +11,28 @@ jobs:
     permissions:
       contents: read
       issues: write
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Run Claude Code Action
+        uses: anthropics/claude-code-action@v1
         with:
-          node-version: 20
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          direct_prompt: |
+            请分析 GitHub epic issue #${{ github.event.issue.number }} 的内容。
 
-      - name: Run Claude Code
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          npx @anthropic-ai/claude-code \
-            --headless \
-            --print \
-            "请分析 GitHub epic issue #${{ github.event.issue.number }}，拆分为多个 story issues，并给每个 story 添加 ai-ready 标签。"
+            你的任务：
+            1. 阅读这个 Epic 的内容
+            2. 将其拆解为多个独立可交付的 Story issues
+            3. 每个 Story 应该范围小、可独立开发和测试
+            4. 使用 gh CLI 创建每个 Story issue，并添加 story 和 ai-ready 标签
+
+            创建 issue 的命令格式：
+            gh issue create --title "Story: <标题>" --body "<内容>" --label "story" --label "ai-ready"
+
+            请严格按照仓库 CLAUDE.md 中的技术约束执行。
+          model: claude-sonnet-4-20250514
+          timeout_minutes: 30
+          allowed_tools: "Bash,Read,Glob,Grep,Write"
