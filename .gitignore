@@ -1,0 +1,12 @@
+node_modules
+.pnpm-store
+.turbo
+coverage
+dist
+.playwright
+playwright-report
+test-results
+.wrangler
+.env
+.env.*
+!.env.example

@@ -1,0 +1,31 @@
+name: AI Decompose Epic
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  decompose:
+    if: github.event.label.name == 'epic'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run Claude Code
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npx @anthropic-ai/claude-code \
+            --headless \
+            --print \
+            "请分析 GitHub epic issue #${{ github.event.issue.number }}，拆分为多个 story issues，并给每个 story 添加 ai-ready 标签。"
